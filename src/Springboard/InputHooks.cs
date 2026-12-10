@@ -70,7 +70,7 @@ sealed class InputHooks : IDisposable
             var k = Marshal.PtrToStructure<KBDLLHOOKSTRUCT>(lParam);
             int msg = (int)wParam;
             bool down = msg is WM_KEYDOWN or WM_SYSKEYDOWN;
-            if ((k.flags & LLKHF_INJECTED) == 0 && tracker.OnKey(k.vkCode, down) && Enabled)
+            if (k.extra != OwnInputTag && tracker.OnKey(k.vkCode, down) && Enabled)
             {
                 // Swallow the real Win release, then replay it after a dummy key so Windows sees "Win+something" and leaves Start shut.
                 SendKeys((VK_DUMMY, false), (VK_DUMMY, true), ((ushort)k.vkCode, true));
@@ -87,11 +87,10 @@ sealed class InputHooks : IDisposable
         {
             var m = Marshal.PtrToStructure<MSLLHOOKSTRUCT>(lParam);
             int msg = (int)wParam;
-            bool real = (m.flags & LLMHF_INJECTED) == 0;
             if (msg != WM_MOUSEMOVE) tracker.MarkUsed(); // Win+click isn't a lone Win tap
             var b = button;
             if (msg == WM_MOUSEMOVE && b.Taskbar.Contains(m.pt)) RefreshSoon(); // centred taskbars move Start as apps open and close
-            else if (msg == WM_LBUTTONDOWN && real && Enabled && b.Start.Contains(m.pt))
+            else if (msg == WM_LBUTTONDOWN && Enabled && b.Start.Contains(m.pt))
             {
                 swallowUp = true;
                 StartRequested?.Invoke();

@@ -29,6 +29,8 @@ sealed class AppEntry
         catch (Exception e) { Log.Write($"Launch {Target}: {e.Message}"); }
     }
 
+    public override string ToString() => Name; // what screen readers (and UI Automation) announce for a row
+
     public void OpenLocation()
     {
         if (!IsStoreApp) Process.Start("explorer.exe", $"/select,\"{Target}\"");

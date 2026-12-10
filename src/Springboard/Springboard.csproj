@@ -10,7 +10,7 @@
     <RootNamespace>Springboard</RootNamespace>
     <AssemblyName>Springboard</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.1</Version>
+    <Version>0.1.2</Version>
     <Authors>DontGoToCollege</Authors>
     <Product>Springboard</Product>
     <Description>A classic Start menu and taskbar for Windows 11</Description>

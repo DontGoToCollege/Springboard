@@ -1,4 +1,4 @@
-# Springboard
+﻿# Springboard
 
 An original Start menu and taskbar customizer for Windows 11, in the spirit of StartAllBack, written from scratch.
 **Never copy, unpack or reverse engineer StartAllBack/StartIsBack (or any repack of them):** Springboard is our own design and code.
@@ -24,4 +24,5 @@ Each stage is its own chat:
 
 ## Known gaps in v0.1
 - Secondary monitors' Start buttons aren't caught. No "recent programs" list. Blur shows square corners (use radius 0 with blur).
+- Real-input tested 2026-12-10 (owner away) with StartAllBack's right-edge taskbar: Win/Start/search/pin/launch/Esc/Win+E/Explorer restart all pass. The taskbar tweaks' visual effect on Windows' own taskbar is untested (StartAllBack was drawing the taskbar).
 - With another Start replacement (StartAllBack, Open-Shell) running, both fight over Win/Start; Springboard's hooks get the input first.

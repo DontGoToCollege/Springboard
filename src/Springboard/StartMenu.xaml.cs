@@ -27,7 +27,21 @@ public partial class StartMenu : Window
         BuildPlaces();
         ApplyTheme(Theme.Find(settings.Theme));
         Deactivated += (_, _) => Hide();
-        PreviewKeyDown += (_, e) => { if (e.Key == Key.Escape && SearchBox.Text.Length == 0) { Hide(); e.Handled = true; } };
+        // Esc and typing work wherever focus is (a right-click moves it to a list): Esc clears the search first, then closes.
+        PreviewKeyDown += (_, e) =>
+        {
+            if (e.Key != Key.Escape) return;
+            if (SearchBox.Text.Length > 0) { SearchBox.Text = ""; SearchBox.Focus(); } else Hide();
+            e.Handled = true;
+        };
+        PreviewTextInput += (_, e) =>
+        {
+            if (SearchBox.IsKeyboardFocused || string.IsNullOrEmpty(e.Text) || char.IsControl(e.Text[0])) return;
+            SearchBox.Focus();
+            SearchBox.AppendText(e.Text);
+            SearchBox.CaretIndex = SearchBox.Text.Length;
+            e.Handled = true;
+        };
         AllTree.PreviewMouseRightButtonDown += (_, e) => { if (Ancestor<TreeViewItem>(e.OriginalSource) is { } item) item.IsSelected = true; };
         SourceInitialized += (_, _) =>
         {
@@ -176,8 +190,7 @@ public partial class StartMenu : Window
 
     void SearchBox_PreviewKeyDown(object sender, KeyEventArgs e)
     {
-        if (e.Key == Key.Escape && SearchBox.Text.Length > 0) { SearchBox.Text = ""; e.Handled = true; }
-        else if (e.Key == Key.Enter && Current == View.Results) { Launch((ResultList.SelectedItem ?? (ResultList.Items.Count > 0 ? ResultList.Items[0] : null)) as AppEntry); e.Handled = true; }
+        if (e.Key == Key.Enter && Current == View.Results) { Launch((ResultList.SelectedItem ?? (ResultList.Items.Count > 0 ? ResultList.Items[0] : null)) as AppEntry); e.Handled = true; }
         else if (e.Key is Key.Down or Key.Up)
         {
             var list = Current == View.Results ? ResultList : Current == View.Pinned ? PinnedList : null;

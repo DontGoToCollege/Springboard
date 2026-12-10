@@ -7,7 +7,8 @@ static class Native
     public const int WH_KEYBOARD_LL = 13, WH_MOUSE_LL = 14;
     public const int WM_KEYDOWN = 0x100, WM_KEYUP = 0x101, WM_SYSKEYDOWN = 0x104, WM_SYSKEYUP = 0x105;
     public const int WM_LBUTTONDOWN = 0x201, WM_LBUTTONUP = 0x202, WM_MOUSEMOVE = 0x200, WM_QUIT = 0x12;
-    public const int LLKHF_INJECTED = 0x10, LLMHF_INJECTED = 0x1;
+    /// <summary>Tags Springboard's own synthesized keys so its hooks skip them (other injected input, like AutoHotkey remaps, still counts).</summary>
+    public static readonly IntPtr OwnInputTag = (IntPtr)0x53425244;
     public const ushort VK_LWIN = 0x5B, VK_RWIN = 0x5C, VK_DUMMY = 0xE8; // 0xE8 is unassigned: a harmless key that marks Win as "used"
 
     public delegate IntPtr HookProc(int code, IntPtr wParam, IntPtr lParam);
@@ -61,7 +62,7 @@ static class Native
     /// <summary>Synthesises key presses (used for the harmless dummy key only).</summary>
     public static void SendKeys(params (ushort vk, bool up)[] keys)
     {
-        var inputs = keys.Select(k => new INPUT { type = 1, ki = new KEYBDINPUT { wVk = k.vk, dwFlags = k.up ? 2u : 0u } }).ToArray();
+        var inputs = keys.Select(k => new INPUT { type = 1, ki = new KEYBDINPUT { wVk = k.vk, dwFlags = k.up ? 2u : 0u, extra = OwnInputTag } }).ToArray();
         SendInput((uint)inputs.Length, inputs, Marshal.SizeOf<INPUT>());
     }
 }
