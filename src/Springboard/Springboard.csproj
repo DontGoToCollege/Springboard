@@ -10,7 +10,7 @@
     <RootNamespace>Springboard</RootNamespace>
     <AssemblyName>Springboard</AssemblyName>
     <LangVersion>latest</LangVersion>
-    <Version>0.1.2</Version>
+    <Version>0.2.0</Version>
     <Authors>DontGoToCollege</Authors>
     <Product>Springboard</Product>
     <Description>A classic Start menu and taskbar for Windows 11</Description>
@@ -26,5 +26,13 @@
     <Using Remove="System.Drawing" />
     <Using Include="System.IO" />
   </ItemGroup>
+  <!-- The C++ DLL that runs inside Explorer: built first, then embedded (ExplorerHook saves it to disk at startup). -->
+  <ItemGroup>
+    <HookSource Include="..\SpringboardHook\**\*.cpp;..\SpringboardHook\**\*.h;..\SpringboardHook\build.ps1" />
+    <EmbeddedResource Include="..\SpringboardHook\bin\SpringboardHook.dll" LogicalName="SpringboardHook.dll" />
+  </ItemGroup>
+  <Target Name="BuildHook" BeforeTargets="PrepareForBuild" Inputs="@(HookSource);$(MSBuildProjectFile)" Outputs="..\SpringboardHook\bin\SpringboardHook.dll">
+    <Exec Command="powershell -NoProfile -ExecutionPolicy Bypass -File &quot;..\SpringboardHook\build.ps1&quot; -Version $(Version)" />
+  </Target>
 
 </Project>

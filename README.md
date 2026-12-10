@@ -12,8 +12,12 @@ Get the latest version from the [Releases page](https://github.com/DontGoToColle
 
 Run `Springboard.exe`. It sits in the system tray: press the Win key or click Start to open the menu, and right-click the tray icon for settings. Every change can be undone from the settings window.
 
+Springboard loads a small helper (`SpringboardHook-<version>.dll`, saved in `%LOCALAPPDATA%\Springboard`) into Windows' taskbar process so later versions can change the taskbar from the inside. It takes the helper back out when you quit Springboard. To close Springboard from a script, run `Springboard.exe --quit`.
+
 *Springboard is in early development, so not all of this works yet.*
 
 ## License
 
 MIT: free for anyone to use, change and share. See [LICENSE](LICENSE).
+
+Includes [Microsoft Detours](https://github.com/microsoft/Detours) (MIT), see [its licence](src/SpringboardHook/detours/LICENSE.md).

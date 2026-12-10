@@ -1,4 +1,4 @@
-using System.Windows;
+﻿using System.Windows;
 using Forms = System.Windows.Forms;
 using Drawing = System.Drawing;
 
@@ -12,6 +12,10 @@ static class Program
     static int Main(string[] args)
     {
         if (args.Contains("--selftest")) return SelfTest.Run();
+
+        // --quit asks the running copy to shut down cleanly (Quit in the tray menu), e.g. before an update replaces it.
+        using var quit = new EventWaitHandle(false, EventResetMode.AutoReset, @"Local\Springboard-quit");
+        if (args.Contains("--quit")) { quit.Set(); return 0; }
 
         using var single = new Mutex(true, @"Local\Springboard", out bool first);
         if (!first) return 0;
@@ -27,6 +31,8 @@ static class Program
         hooks.StartRequested += () => app.Dispatcher.BeginInvoke(menu.Toggle);
         hooks.Start();
         menu.Rescan();
+        var explorerHook = new ExplorerHook();
+        explorerHook.Start();
 
         SettingsWindow? settingsWindow = null;
         void OpenSettings()
@@ -50,7 +56,9 @@ static class Program
         tray.ContextMenuStrip = trayMenu;
         tray.MouseClick += (_, e) => { if (e.Button == Forms.MouseButtons.Left) OpenSettings(); };
 
+        ThreadPool.RegisterWaitForSingleObject(quit, (_, _) => app.Dispatcher.BeginInvoke(() => app.Shutdown()), null, -1, true);
         app.Run();
+        explorerHook.Dispose();
         tray.Visible = false;
         Log.Write("Springboard stopped");
         return 0;
@@ -106,6 +114,11 @@ static class SelfTest
 
             _ = Tweaks.CombineButtons; _ = Tweaks.SmallTaskbarButtons; _ = Tweaks.AlignLeft; _ = Tweaks.ClassicContextMenu;
             Check("tweaks readable", true);
+
+            // Loads the hook DLL as an image only (DONT_RESOLVE_DLL_REFERENCES: its startup code doesn't run), so nothing reaches Explorer.
+            IntPtr hookDll = ExplorerHook.Extract() ? Injector.LoadLibraryEx(ExplorerHook.DllPath, IntPtr.Zero, 0x1) : IntPtr.Zero;
+            Check("hook DLL saved and loadable", hookDll != IntPtr.Zero, ExplorerHook.DllPath);
+            if (hookDll != IntPtr.Zero) Injector.FreeLibrary(hookDll);
 
             using var hooks = new InputHooks();
             var (taskbar, start) = hooks.LocateNow();

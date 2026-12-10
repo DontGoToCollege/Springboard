@@ -2,6 +2,7 @@
 # Usage:  .\publish.ps1        -> Springboard.exe (+ Versions\Archive\Springboard-<version>.exe)
 #         .\publish.ps1 -Run   -> same, then starts it
 # Refuses a version that's already archived: raise <Version> in src\Springboard\Springboard.csproj first.
+# The csproj builds the Explorer hook DLL (src\SpringboardHook\build.ps1, needs the MSVC x64 Build Tools) and embeds it.
 param([switch]$Run)
 
 $ErrorActionPreference = "Stop"
