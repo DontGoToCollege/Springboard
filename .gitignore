@@ -3,3 +3,4 @@ obj/
 Versions/
 *.exe
 .vs/
+dist/
