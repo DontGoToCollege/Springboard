@@ -4,3 +4,4 @@ Versions/
 *.exe
 .vs/
 dist/
+.claude/handoffs/
