@@ -23,6 +23,7 @@ public partial class StartMenu : Window
     {
         this.settings = settings;
         InitializeComponent();
+        Title = $"Springboard {Program.Version}";
         UserName.Text = Environment.UserName;
         BuildPlaces();
         ApplyTheme(Theme.Find(settings.Theme));

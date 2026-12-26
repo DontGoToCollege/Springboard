@@ -84,6 +84,7 @@ static class SelfTest
 {
     public static int Run()
     {
+        var Version = Program.Version;
         var lines = new List<string>();
         int fails = 0;
         void Check(string what, bool ok, string detail = "") { lines.Add($"{(ok ? "PASS" : "FAIL")} {what} {detail}".TrimEnd()); if (!ok) fails++; }
@@ -130,8 +131,9 @@ static class SelfTest
             Check("menu builds", menu.ScanNow() == count);
             foreach (var th in Theme.BuiltIns) menu.ApplyTheme(th);
             Check("themes apply", true);
-            _ = new SettingsWindow(new Settings(), menu, _ => { });
+            var window = new SettingsWindow(new Settings(), menu, _ => { });
             Check("settings window builds", true);
+            Check("window titles carry the version", window.Title.Contains(Version) && menu.Title.Contains(Version), window.Title);
         }
         catch (Exception e) { Check("no crash", false, e.ToString()); }
 

@@ -24,6 +24,7 @@ public partial class SettingsWindow : Window
         this.menu = menu;
         this.setReplaceStart = setReplaceStart;
         InitializeComponent();
+        Title = $"Springboard {Program.Version} settings";
         BuildEditor();
         LoadValues();
     }
